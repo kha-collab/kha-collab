@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>AIoT · Stair Assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff1f6;color:#112441;font:17px/1.45 system-ui,sans-serif;--card:white;--blue:#124dcc;--line:#d3dce7}
+body.glass{background:radial-gradient(ellipse at 90% 10%,#99e8e1,transparent 53%),radial-gradient(ellipse at 5% 75%,#bcaafa,transparent 60%),#dceaff;background-attachment:fixed;--card:#ffffff95;--line:#ffffffca;--blue:#1546aa}
+main{max-width:1040px;margin:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right),env(safe-area-inset-left)) max(26px,env(safe-area-inset-bottom))}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+nav{background:#dfe5ee;border-radius:40px;gap:0;padding:4px}button,select{font:inherit;font-weight:600;color:inherit;background:transparent;min-height:48px;border:0;border-radius:36px;padding:0 15px;cursor:pointer}
+button[aria-pressed=true]{background:white;color:var(--blue);box-shadow:0 2px 7px #19396119}
+b,small{font-size:14px}small{color:#435573}h1{font-size:clamp(27px,5vw,44px);letter-spacing:-.04em;margin:22px 0 15px}
+section,details{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px}
+.glass :is(section,details,nav){background:var(--card);backdrop-filter:blur(24px);box-shadow:inset 0 1px white,0 10px 32px #263c6712}
+article,aside{display:grid;gap:14px;min-width:0}article{grid-template-columns:1fr}aside{align-content:start}
+#hero{background:#1046b7;color:white;display:flex;flex-direction:column;justify-content:space-between;min-height:260px}
+.glass #hero{background:linear-gradient(135deg,#143b94ed,#493fabe6)}
+svg{width:clamp(88px,16vh,170px);margin:18px auto;display:block}h2{text-align:center;font-size:clamp(26px,4vw,40px);margin:0 0 8px}
+#hero small{color:white}select{background:#ffffff22;color:white;font-size:15px;padding:0 11px}option{color:black}
+strong{display:block;font-size:clamp(24px,4vw,34px);letter-spacing:-.03em}
+#listen{width:100%;background:var(--blue);color:white;min-height:56px}
+summary{cursor:pointer;font-weight:600}details{margin-top:14px}input{max-width:100%;font:inherit}p{margin:10px 0}#msg{display:block;margin-top:8px}
+@media(min-width:720px){article{grid-template-columns:1.2fr 1fr}#hero{min-height:375px}}
+@media(max-height:550px) and (min-width:570px){article{grid-template-columns:1fr 1fr}svg{width:80px}h1{margin:6px 0}}
+@media(max-width:420px){section,details{padding:15px}button{padding:0 12px}header b{font-size:12px}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){body.glass{--card:white}}
+</style>
+<main><header><b>AIoT　/　<span id="mode"></span></b><nav><button id="zh" lang="zh-Hant">繁中</button><button id="en" lang="en">English</button></nav></header>
+<h1 id="title"></h1>
+<article><section id="hero"><div class="row"><small id="label"></small><select id="trial"></select></div>
+<svg viewBox="0 0 120 120" fill="none" stroke="white" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M10 109h32V78h32V47h34V12M15 58L59 14M16 14h43v43"/></svg>
+<h2 id="direction"></h2></section>
+<aside><section><div class="row"><div><small id="steps"></small><strong id="n"></strong></div><div><small id="rate"></small><strong id="rpm"></strong></div></div><p id="note"></p></section>
+<section><div class="row"><b>sEMG</b><small id="emg"></small></div><div class="row"><b id="pulse"></b><small id="ppg"></small></div></section>
+<button id="listen"></button></aside></article>
+<details open><summary id="prefs"></summary><div class="row"><p id="theme"></p><nav><button id="android">Android</button><button id="ios">iOS Glass</button></nav></div>
+<small role="status" id="msg"></small></details></main>
+<script>
+const $=id=>document.getElementById(id), text=(id,v)=>$(id).textContent=v;
+let english=false,glass=/iPhone|iPad/.test(navigator.userAgent),audio={},player,failed=false;
+try{english=localStorage.stairLang==='EN';if(localStorage.stairStyle)glass=localStorage.stairStyle==='ios'}catch{}
+const T=(a,b)=>english?b:a;
+const rows=[87.977,89.918,89.021,89.552,84.507,89.021,82.949,85.106,87.379,89.109,86.331,88.020];
+rows.forEach((v,i)=>$('trial').add(new Option((i<6?'A':'B')+'_'+(i%6<3?'ASCENT':'DESCENT')+'_0'+(i%3+1),i)));
+$('trial').value='1';
+function stop(){if(player)player.pause();window.speechSynthesis?.cancel()}
+function render(){
+let i=+$('trial').value,up=i%6<3;
+document.documentElement.lang=english?'en':'zh-Hant';document.body.classList.toggle('glass',glass);
+for(let [k,v] of Object.entries({en:english,zh:!english,android:!glass,ios:glass}))$(k).setAttribute('aria-pressed',v);
+try{localStorage.stairLang=english?'EN':'ZH';localStorage.stairStyle=glass?'ios':'android'}catch{}
+text('mode',T('離線預覽','Offline preview'));text('title',T('智慧樓梯助手','Stair Assistant'));text('label',T('紀錄','Trial'));$('trial').setAttribute('aria-label',$('label').textContent);
+text('direction',up?T('正在上樓梯','Walking upstairs'):T('正在下樓梯','Walking downstairs'));
+document.querySelector('svg').style.transform=up?'':'rotate(180deg)';
+text('steps',T('偵測步數','Detected steps'));text('n',i===1?12:i<6?11:13);text('rate',T('步頻（步／分鐘）','Steps per minute'));text('rpm',rows[i].toFixed(1));
+text('note',i===1?T('偵測到 12 步，參考值為 11 步。','12 detected steps versus 11 reference steps.'):T('步數與參考值相符。','Step count matches the reference.'));
+text('pulse',T('脈搏','Pulse'));for(let k of ['ppg','emg'])text(k,T('未連線','Disconnected'));
+text('prefs',T('外觀與語音','Appearance and voice'));text('theme',T('介面風格','Style'));
+text('listen','▶  '+T('試聽方向提示','Play direction cue'));
+text('msg',T('離線回放，非即時導航。','Offline replay only. No live guidance.'))}
+for(let id of ['zh','en','android','ios'])$(id).onclick=()=>{stop();if(['zh','en'].includes(id))english=id==='en';else glass=id==='ios';render()};
+$('trial').onchange=()=>{stop();render()};
+$('listen').onclick=async()=>{stop();let error=()=>text('msg',T('無法播放，請檢查語音設定。','Playback unavailable. Check voice settings.'));try{
+if(window.StairVoice){window.StairVoice.say(english, +$('trial').value%6<3)}else if(window.Capacitor?.isPluginAvailable('TextToSpeech')){await window.Capacitor.Plugins.TextToSpeech.speak({text:$('direction').textContent,lang:english?'en-US':'zh-TW'})}else if(audio.ASCENT){player=new Audio(audio[+$('trial').value%6<3?'ASCENT':'DESCENT'][english?'EN':'ZH']);await player.play()}
+else{let u=new SpeechSynthesisUtterance($('direction').textContent);u.lang=english?'en-US':'zh-TW';u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))error()};speechSynthesis.speak(u)}}catch{error()}};
+render()
+</script></html>
