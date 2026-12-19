@@ -89,3 +89,14 @@ Run replay.sh with an optional local sensor CSV to check exported values. The mo
 
 Run python figures.py with NumPy, Matplotlib and a CJK font to redraw aggregate charts. Raw recordings and personal profiles are excluded. No combined stair-fall outcome study has been conducted.  
 使用 NumPy、Matplotlib 與中文字型執行 python figures.py 可重繪彙整圖表。未公開原始紀錄及個人問卷，亦尚未進行整合感測與樓梯跌倒結果的研究。
+
+## Beta disclaimer / Beta 測試版免責聲明
+
+**StairPulseConnect is a beta research and educational prototype, not a validated medical device.**  
+**StairPulseConnect 為 Beta 測試版研究與教學原型，並非經驗證的醫療器材。**
+
+Pulse estimates, stair classification and lighting functions may be inaccurate or fail. Automatic flashlight activation and lux calibration have not been validated. Do not rely on the app for fall prevention, diagnosis, treatment or emergency decisions. The survey classifier estimates retrospective self-reported fall history, not future fall risk.  
+脈搏估計、樓梯分類及照明功能可能不準確或失效。自動手電筒啟動及照度校準尚未驗證。請勿依賴本程式進行跌倒預防、診斷、治療或緊急決策。問卷模型估計過去自述跌倒史，而非未來跌倒風險。
+
+Test only in a safe environment; do not operate the tablet while walking on stairs. Android compatibility and USB sensor connectivity may vary.  
+請僅於安全環境測試，勿在上下樓梯時操作平板。Android 相容性與 USB 感測器連線可能因裝置而異。
